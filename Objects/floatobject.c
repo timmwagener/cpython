@@ -526,6 +526,35 @@ float_richcompare(PyObject *v, PyObject *w, int op)
     case Py_GT:
         r = i > j;
         break;
+    case Py_AlE: {
+        // printf("float_richcompare Py_AlE\n");
+
+        double diff = fabs(i-j);
+        // assert(diff==1.0);
+        double const relative_tolerance = 1e-9;
+        double const absolute_tolerance = 0.1;
+        double const relative_difference_i = fabs(relative_tolerance*i);
+        double const relative_difference_j = fabs(relative_tolerance*j);
+
+        // // relative tolerance covers cases of very big numbers
+        // printf("\n");
+        // printf("relative_tolerance %f\n", relative_tolerance);
+        // printf("absolute_tolerance %f\n", absolute_tolerance);
+        // printf("diff %f\n", diff);
+        // printf("relative_difference_i %f\n", relative_difference_i);
+        // printf("relative_difference_j %f\n", relative_difference_j);
+        // printf("diff <= absolute_tolerance %d\n", (diff <= absolute_tolerance));
+        // printf("diff == absolute_tolerance %d\n", (diff == absolute_tolerance));
+        
+        r = (
+                (
+                    (diff <= relative_difference_i) ||
+                    (diff <= relative_difference_j)
+                ) ||
+                (diff <= absolute_tolerance)
+            );
+        }
+        break;
     }
     return PyBool_FromLong(r);
 

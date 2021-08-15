@@ -50,6 +50,21 @@ class TestAlmostEqualOperator(unittest.TestCase):
         values = (
             (f"result=1.0~=2.0", False),
             (f"result=1.0~=1.01", True),
+            (f"result=1.0~=1.1", False),
+            (f"result=1.0~=1.2", False),
+            # provoke big relative tolerance
+            (f"result=1000000000.0~=1000000000.5", True),
+            # float richcompare is invoked, because the other
+            # operand implements handling for the operator
+            (f"result=1~=2.0", False),
+            (f"result=1~=1.0", True),
+            (f"result=1~=1.01", True),
+            (f"result=1~=1.1", False),
+            (f"result=1~=1.2", False),
+            # only integers, long_richcompare is invoked
+            (f"result=1~=1", True),
+            (f"result=1~=2", False),
+            (f"result=1~=0", False),
         )
         for expression, expected in values:
             with self.subTest(expression=expression, expected=expected):
