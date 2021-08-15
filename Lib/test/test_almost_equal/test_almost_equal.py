@@ -29,3 +29,30 @@ class TestAlmostEqualOperator(unittest.TestCase):
         ale_ast_node: AST = body.value.ops[0]
         self.assertIsInstance(ale_ast_node, AST)
         self.assertTrue(f"ast.AlE" in str(ale_ast_node))
+
+    def test_exec_assertions(self):
+        values = (
+            (f"result=1.0>=2.0", False),
+            (f"result=1.0<=1.01", True),
+        )
+        for expression, expected in values:
+            with self.subTest(expression=expression, expected=expected):
+                context = {}
+                exec(expression, None, context)  # run
+                self.assertIs(context["result"], expected)
+
+    def test_almost_equal_operator_functional_for_float(self):
+        """The almost equal operator `~=` should run a is_close functionality on the 2 operands
+        and return a boolean result. The tolerance values are hardcoded.
+        The almost equal operator is implemented as another variant of rich comparison
+        internally.
+        """
+        values = (
+            (f"result=1.0~=2.0", False),
+            (f"result=1.0~=1.01", True),
+        )
+        for expression, expected in values:
+            with self.subTest(expression=expression, expected=expected):
+                context = {}
+                exec(expression, None, context)  # run
+                self.assertIs(context["result"], expected)
